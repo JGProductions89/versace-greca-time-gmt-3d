@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08090c">
+  <title>Versace Greca Time GMT · VE7C00423 — Visualiseur 3D</title>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #08090c;
+      --panel: #111318;
+      --line: #292c34;
+      --muted: #8e929e;
+      --white: #f4f3ef;
+      --accent: #d8b779;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    }
+
+    button { font: inherit; cursor: pointer; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: 64px 1fr 34px;
+      background: radial-gradient(ellipse at 52% 45%, #191a20 0, #0b0c10 52%, #07080a 100%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4.1%;
+      border-bottom: 1px solid #ffffff12;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: .22em;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 17px;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 8px;
+      letter-spacing: .25em;
+      color: #858894;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    .edition {
+      font: 10px 'DM Mono', monospace;
+      color: #9a9ca5;
+      letter-spacing: .08em;
+    }
+
+    .workspace {
+      min-height: 0;
+      display: block;
+      position: relative;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .stage:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 47%, #2c2d34a8 0, transparent 52%);
+      pointer-events: none;
+    }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-kicker {
+      position: absolute;
+      top: 26px;
+      left: 4.2%;
+      font: 10px 'DM Mono', monospace;
+      color: #9a9ca5;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .stage-kicker strong { color: var(--accent); font-weight: 400; }
+
+    .stage-title {
+      position: absolute;
+      left: 4.2%;
+      bottom: 34px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stage-title .eyebrow {
+      font: 10px 'DM Mono', monospace;
+      color: var(--accent);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .stage-title h1 {
+      font-size: clamp(30px, 4vw, 58px);
+      line-height: .98;
+      letter-spacing: -.065em;
+      margin: 13px 0 12px;
+      font-weight: 600;
+    }
+
+    .stage-title p {
+      max-width: 300px;
+      font-size: 11px;
+      line-height: 1.7;
+      color: #a1a3ad;
+      margin: 0;
+    }
+
+    .view-controls {
+      position: absolute;
+      left: 50%;
+      bottom: 27px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      border: 1px solid #ffffff1a;
+      background: #0b0c10c9;
+      backdrop-filter: blur(12px);
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .view-btn {
+      padding: 10px 14px;
+      background: transparent;
+      border: 0;
+      color: #999ca6;
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn.active, .view-btn:hover {
+      background: #ffffff12;
+      color: #fff;
+    }
+
+    .stage-tools {
+      position: absolute;
+      right: 25px;
+      top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .tool {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #ffffff20;
+      background: #0b0c10a8;
+      backdrop-filter: blur(8px);
+      border-radius: 3px;
+      color: #c4c5ca;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .tool:hover { background: #ffffff15; color: #fff; }
+
+    .hint {
+      position: absolute;
+      right: 28px;
+      bottom: 35px;
+      color: #737681;
+      font: 9px 'DM Mono', monospace;
+      letter-spacing: .06em;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 20px;
+      transform: translate(-50%, -10px);
+      opacity: 0;
+      pointer-events: none;
+      background: #e8d0a4;
+      color: #16130e;
+      padding: 12px 17px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 8;
+      transition: .25s;
+      border-radius: 2px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .footer {
+      border-top: 1px solid #ffffff10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4.1%;
+      color: #6f727d;
+      font: 9px 'DM Mono', monospace;
+      letter-spacing: .08em;
+    }
+
+    .footer b { font-weight: 400; color: #a3a5ad; }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #08090c;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      transition: opacity .7s ease;
+    }
+
+    #loader.hide { opacity: 0; pointer-events: none; }
+
+    .loader-mark { text-align: center; }
+    .loader-mark .ring {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 1px solid #d8b7792b;
+      border-top-color: var(--accent);
+      animation: lspin 1.1s linear infinite;
+    }
+    @keyframes lspin { to { transform: rotate(360deg); } }
+    .loader-mark span {
+      font: 10px 'DM Mono', monospace;
+      letter-spacing: .32em;
+      color: #8e929e;
+      text-transform: uppercase;
+    }
+
+    @media(max-width: 850px) {
+      .app { grid-template-rows: 56px 1fr 28px; }
+      .top-links, .edition { display: none; }
+      .stage-title { bottom: 18px; }
+      .stage-title h1 { font-size: 32px; }
+      .stage-title p { display: none; }
+      .view-controls { bottom: 15px; left: auto; right: 12px; transform: none; gap: 0; }
+      .view-btn { padding: 9px 8px; font-size: 8px; }
+      .hint { display: none; }
+      .stage-tools { right: 12px; top: 14px; }
+      .tool { width: 32px; height: 32px; }
+      .stage-kicker { top: 17px; }
+      .footer { padding: 0 16px; }
+      .footer span:last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-mark">
+      <div class="ring"></div>
+      <span>Assemblage de la Greca Time GMT</span>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>MEDUSA<span style="color:var(--accent)"> · </span>VERSACE<small>BIJOUTERIE · MONTRES SWISS MADE</small></div>
+      </div>
+      <span class="edition">VE7C00423 · OR NOIR · SWISS MADE</span>
+    </header>
+
+    <main class="workspace">
+      <section class="stage" aria-label="Visualiseur 3D de la Versace Greca Time GMT">
+        <canvas id="scene"></canvas>
+
+        <div class="stage-kicker">
+          <strong>01 —</strong> Versace Greca Time GMT · Reproduction 3D fidèle
+        </div>
+
+        <div class="stage-title">
+          <div class="eyebrow">VERSACE · 41 MM · SWISS MADE · RÉF. VE7C00423 « OR NOIR »</div>
+          <h1>GRECA TIME GMT</h1>
+          <p>Reproduction fidèle de la pièce photographiée en boutique — lunette Greca chiffrée, couronne à cabochon bleu, fond et fermoir reconstitués, cotes à l’échelle.</p>
+        </div>
+
+        <div class="view-controls" aria-label="Vues caméra">
+          <button class="view-btn active" data-view="face">Face</button>
+          <button class="view-btn" data-view="profile">Profil</button>
+          <button class="view-btn" data-view="dial">Cadran</button>
+          <button class="view-btn" data-view="back">Fond</button>
+        </div>
+
+        <div class="stage-tools">
+          <button class="tool" id="captureBtn" title="Capturer en PNG" aria-label="Capturer en PNG">⬇</button>
+          <button class="tool" id="fullscreenBtn" title="Plein écran" aria-label="Plein écran">⛶</button>
+          <button class="tool" id="resetBtn" title="Réinitialiser la vue" aria-label="Réinitialiser la vue">↻</button>
+        </div>
+
+        <div class="hint">GLISSER POUR ORBITER&nbsp;&nbsp;·&nbsp;&nbsp;MOLETTE POUR ZOOMER</div>
+        <div id="toast" class="toast" role="status"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>REPRODUCTION 3D NON CONTRACTUELLE <b>—</b> DESIGN © VERSACE</span>
+      <span>BIJOUXMEDUSA.COM · 2026</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    /* ================================================================
+       VERSACE GRECA TIME GMT · VE7C00423
+       Reproduction fidèle — Or Noir / bracelet Greca / cadran noir.
+       ================================================================ */
+
+    const canvas = document.querySelector('#scene');
+    const stage = document.querySelector('.stage');
+    const toast = document.querySelector('#toast');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+    } catch (e) {
+      document.querySelector('#loader span').textContent = 'WebGL indisponible sur cet appareil';
+      throw e;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+
+    /* Environnement studio */
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+    scene.environment = envTex;
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
+    camera.position.set(0, 3.6, 12.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.4;
+    controls.maxDistance = 14;
+    controls.enablePan = false;
+    controls.rotateSpeed = 0.62;
+    controls.autoRotateSpeed = 0.55;
+    controls.target.set(0, 0, 0);
+
+    /* Éclairage studio */
+    const hemiLight = new THREE.HemisphereLight(0xcfd9ec, 0x191410, 0.5);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff0d8, 2.3);
+    keyLight.position.set(3.4, 4.8, 4.6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 18;
+    keyLight.shadow.camera.left = -4.4;
+    keyLight.shadow.camera.right = 4.4;
+    keyLight.shadow.camera.top = 4.4;
+    keyLight.shadow.camera.bottom = -4.4;
+    keyLight.shadow.bias = -0.00018;
+    keyLight.shadow.normalBias = 0.02;
+    keyLight.shadow.radius = 5;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbdd2f5, 0.85);
+    fillLight.position.set(-4.8, 1.5, 3.4);
+    scene.add(fillLight);
+
+    const backLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    backLight.position.set(-1.6, 3.0, -5.4);
+    scene.add(backLight);
+
+    const rimGold = new THREE.PointLight(0xd8b779, 7, 9, 2);
+    rimGold.position.set(-2.6, 1.7, -2.4);
+    scene.add(rimGold);
+
+    /* Sol et ombre */
+    const GROUND_Y = -2.45;
+
+    function radialGradientTexture(inner, outer) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+      g.addColorStop(0, inner);
+      g.addColorStop(1, outer);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.CircleGeometry(4.6, 64),
+      new THREE.ShadowMaterial({ opacity: 0.42 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = GROUND_Y;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
+
+    const podium = new THREE.Mesh(
+      new THREE.CircleGeometry(3.8, 64),
+      new THREE.MeshBasicMaterial({
+        map: radialGradientTexture('#23262f', 'rgba(10,11,15,0)'),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    podium.rotation.x = -Math.PI / 2;
+    podium.position.y = GROUND_Y - 0.004;
+    scene.add(podium);
+
+    /* ================================================================
+       TEXTURES PROCÉDURALES
+       ================================================================ */
+    function canvasTex(c, srgb = false, repeat = null) {
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      if (repeat) t.repeat.set(repeat[0], repeat[1]);
+      return t;
+    }
+
+    function buildBrushedCanvas(base = 0.38, amp = 0.16) {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      const b = Math.round(base * 255);
+      ctx.fillStyle = `rgb(${b},${b},${b})`;
+      ctx.fillRect(0, 0, S, S);
+      for (let i = 0; i < 2800; i++) {
+        const v = Math.round(Math.max(0.1, Math.min(0.85, base + (Math.random() - 0.5) * amp)) * 255);
+        ctx.strokeStyle = `rgba(${v},${v},${v},${(0.25 + Math.random() * 0.5).toFixed(2)})`;
+        ctx.lineWidth = Math.random() < 0.88 ? 1 : 2;
+        const p = Math.random() * S;
+        ctx.beginPath();
+        ctx.moveTo(0, p);
+        ctx.lineTo(S, p);
+        ctx.stroke();
+      }
+      return c;
+    }
+
+    function buildPerlageCanvas() {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#343841';
+      ctx.fillRect(0, 0, S, S);
+      const step = 46;
+      let row = 0;
+      for (let y = 0; y < S + step; y += step * 0.62, row++) {
+        const off = (row % 2) * step / 2;
+        for (let x = 0; x < S + step; x += step) {
+          ctx.strokeStyle = 'rgba(235,240,250,0.07)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(x + off, y, step * 0.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x + off, y, step * 0.6 - 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      return c;
+    }
+
+    function buildStripesCanvas() {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#7d848f';
+      ctx.fillRect(0, 0, S, S);
+      const w = 64;
+      for (let x = 0; x < S; x += w) {
+        const g = ctx.createLinearGradient(x, 0, x + w, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0.16)');
+        g.addColorStop(0.45, 'rgba(255,255,255,0.03)');
+        g.addColorStop(0.75, 'rgba(0,0,0,0.22)');
+        g.addColorStop(1, 'rgba(0,0,0,0.05)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, 0, w, S);
+      }
+      return c;
+    }
+
+    function buildDateCanvas(num) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 96);
+      g.addColorStop(0, '#f7f4ea');
+      g.addColorStop(1, '#d7d2c2');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 96);
+      ctx.fillStyle = '#15161a';
+      ctx.font = '700 60px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(num, 64, 52);
+      return c;
+    }
+
+    /* Motif Greca */
+    function drawGrecaTile(ctx, x, y, s, color, lw) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw || s * 0.14;
+      ctx.lineJoin = 'miter';
+      ctx.beginPath();
+      ctx.moveTo(s * 0.5, s * 0.02);
+      ctx.lineTo(s * 0.02, s * 0.02);
+      ctx.lineTo(s * 0.02, s * 0.98);
+      ctx.lineTo(s * 0.98, s * 0.98);
+      ctx.lineTo(s * 0.98, s * 0.30);
+      ctx.lineTo(s * 0.30, s * 0.30);
+      ctx.lineTo(s * 0.30, s * 0.70);
+      ctx.lineTo(s * 0.70, s * 0.70);
+      ctx.lineTo(s * 0.70, s * 0.48);
+      ctx.lineTo(s * 0.48, s * 0.48);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function buildGrecaBumpCanvas(cells = 12) {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, S, S);
+      const s = S / cells;
+      for (let gy = 0; gy < cells; gy++) {
+        for (let gx = 0; gx < cells; gx++) {
+          drawGrecaTile(ctx, gx * s, gy * s, s * 0.96, 'rgba(220,220,220,0.85)', s * 0.12);
+          drawGrecaTile(ctx, gx * s + s * 0.02, gy * s + s * 0.02, s * 0.92, 'rgba(40,40,40,0.5)', s * 0.05);
+        }
+      }
+      return c;
+    }
+
+    /* Méduse */
+    function drawMedusa(ctx, cx, cy, R) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const gold = ctx.createLinearGradient(-R, -R, R, R);
+      gold.addColorStop(0, '#f3d98d');
+      gold.addColorStop(0.5, '#d8ac52');
+      gold.addColorStop(1, '#a67c2e');
+      ctx.strokeStyle = gold;
+      ctx.fillStyle = gold;
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + 0.16;
+        const r0 = R * 0.34, r1 = R * (0.80 + (i % 3) * 0.06);
+        const w = R * (i % 2 ? 0.10 : 0.13);
+        ctx.lineWidth = w;
+        const curl = 0.9 + (i % 3) * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a - 0.20) * r0, Math.sin(a - 0.20) * r0);
+        ctx.bezierCurveTo(
+          Math.cos(a + 0.55) * r1 * 0.70, Math.sin(a + 0.55) * r1 * 0.70,
+          Math.cos(a + curl * 0.9) * r1 * 0.88, Math.sin(a + curl * 0.9) * r1 * 0.88,
+          Math.cos(a + curl * 1.5) * r1 * 0.94, Math.sin(a + curl * 1.5) * r1 * 0.94
+        );
+        ctx.stroke();
+      }
+
+      ctx.lineWidth = R * 0.075;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sgn * R * 0.30, R * 0.16);
+        ctx.quadraticCurveTo(sgn * R * 0.62, R * 0.10, sgn * R * 0.56, -R * 0.18);
+        ctx.quadraticCurveTo(sgn * R * 0.52, -R * 0.38, sgn * R * 0.30, -R * 0.34);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sgn * R * 0.30, -R * 0.36, R * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.lineWidth = R * 0.05;
+      ctx.beginPath();
+      ctx.ellipse(0, R * 0.02, R * 0.34, R * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(74,54,16,0.9)';
+      ctx.lineWidth = R * 0.035;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(sgn * R * 0.20, -R * 0.08);
+        ctx.quadraticCurveTo(sgn * R * 0.10, -R * 0.14, 0, -R * 0.08);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, -R * 0.05);
+      ctx.lineTo(0, R * 0.10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.10, R * 0.20);
+      ctx.quadraticCurveTo(0, R * 0.26, R * 0.10, R * 0.20);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* Cadran noir Greca */
+    function buildVersaceDialCanvas() {
+      const S = 1024, R = S / 2, cx = R, cy = R;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createRadialGradient(cx, cy - R * 0.18, R * 0.06, cx, cy, R);
+      g.addColorStop(0, '#26282e');
+      g.addColorStop(0.62, '#0d0e11');
+      g.addColorStop(1, '#040506');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, S, S);
+
+      const cells = 26, s = S / cells;
+      ctx.globalAlpha = 0.22;
+      for (let gy = 0; gy < cells; gy++) {
+        for (let gx = 0; gx < cells; gx++) {
+          drawGrecaTile(ctx, gx * s, gy * s, s * 0.92, 'rgba(74,78,88,1)', s * 0.10);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      const v = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R);
+      v.addColorStop(0, 'rgba(0,0,0,0)');
+      v.addColorStop(1, 'rgba(0,0,0,0.42)');
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, S, S);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let i = 0; i < 60; i++) {
+        const major = i % 5 === 0;
+        ctx.save();
+        ctx.rotate(i * Math.PI / 30);
+        ctx.strokeStyle = 'rgba(226,228,234,0.92)';
+        ctx.lineWidth = major ? 6 : 2.4;
+        ctx.globalAlpha = major ? 0.95 : 0.7;
+        ctx.beginPath();
+        ctx.moveTo(0, -R * 0.975);
+        ctx.lineTo(0, -R * (major ? 0.915 : 0.945));
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#d9b268';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.letterSpacing = Math.round(R * 0.030) + 'px';
+      ctx.font = `700 ${Math.round(R * 0.105)}px Manrope, sans-serif`;
+      ctx.fillText('VERSACE', cx + Math.round(R * 0.014), cy - R * 0.275);
+      ctx.letterSpacing = '0px';
+
+      ctx.fillStyle = 'rgba(226,228,234,0.92)';
+      ctx.globalAlpha = 0.92;
+      ctx.letterSpacing = Math.round(R * 0.012) + 'px';
+      ctx.font = `500 ${Math.round(R * 0.042)}px Manrope, sans-serif`;
+      ctx.fillText('SWISS', cx - R * 0.215, cy + R * 0.845);
+      ctx.fillText('MADE', cx + R * 0.205, cy + R * 0.845);
+      ctx.fillRect(cx - R * 0.435, cy + R * 0.838, R * 0.030, R * 0.014);
+      ctx.fillRect(cx + R * 0.405, cy + R * 0.838, R * 0.030, R * 0.014);
+      ctx.globalAlpha = 1;
+
+      return c;
+    }
+
+    /* Fond gravé */
+    function buildCasebackCanvas() {
+      const S = 1024, R = S / 2, cx = R, cy = R;
+      const c = document.createElement('canvas');
+      c.width = c.height = S;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+      g.addColorStop(0, '#e2c07c');
+      g.addColorStop(0.7, '#c9a35c');
+      g.addColorStop(1, '#9c7838');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, S, S);
+
+      for (let r = 8; r < R; r += 3) {
+        ctx.strokeStyle = `rgba(90,64,20,${(0.03 + Math.random() * 0.05).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const engrave = 'rgba(58,40,12,0.92)';
+      ctx.fillStyle = engrave;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `600 ${Math.round(R * 0.052)}px Manrope, sans-serif`;
+
+      const top = '· VERSACE · SWISS MADE ·';
+      const topR = R * 0.80;
+      for (let i = 0; i < top.length; i++) {
+        const a = -Math.PI / 2 + (i - (top.length - 1) / 2) * 0.062;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * topR, cy + Math.sin(a) * topR);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.fillText(top[i], 0, 0);
+        ctx.restore();
+      }
+
+      const bot = '· 5 ATM · ALL STAINLESS STEEL ·';
+      const botR = R * 0.80;
+      for (let i = 0; i < bot.length; i++) {
+        const a = Math.PI / 2 + ((bot.length - 1) / 2 - i) * 0.058;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * botR, cy + Math.sin(a) * botR);
+        ctx.rotate(a - Math.PI / 2);
+        ctx.fillText(bot[i], 0, 0);
+        ctx.restore();
+      }
+
+      const rr = R * 0.60;
+      ctx.strokeStyle = engrave;
+      ctx.lineWidth = R * 0.012;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr + R * 0.045, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const cells = 40;
+      for (let i = 0; i < cells; i++) {
+        const a = (i / cells) * Math.PI * 2;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+        ctx.rotate(a + Math.PI / 2);
+        drawGrecaTile(ctx, -R * 0.020, -R * 0.020, R * 0.040, engrave, R * 0.005);
+        ctx.restore();
+      }
+
+      drawMedusa(ctx, cx, cy, R * 0.40);
+
+      ctx.fillStyle = engrave;
+      ctx.font = `600 ${Math.round(R * 0.044)}px Manrope, sans-serif`;
+      ctx.fillText('GRECA TIME GMT', cx, cy + R * 0.485);
+      ctx.font = `500 ${Math.round(R * 0.040)}px Manrope, sans-serif`;
+      ctx.fillText('VE7C00423 · OR NOIR', cx, cy + R * 0.545);
+
+      return c;
+    }
+
+    /* Fermoir gravé */
+    function buildClaspCanvas() {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = S;
+      c.height = S;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, S, S);
+      g.addColorStop(0, '#e6c57f');
+      g.addColorStop(1, '#b78e42');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, S, S);
+
+      const cells = 10, s = S / cells;
+      for (let i = 0; i < cells; i++) {
+        drawGrecaTile(ctx, i * s, 0, s * 0.9, 'rgba(90,64,20,0.55)', s * 0.10);
+        drawGrecaTile(ctx, i * s, S - s, s * 0.9, 'rgba(90,64,20,0.55)', s * 0.10);
+      }
+
+      ctx.fillStyle = 'rgba(74,52,14,0.95)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.letterSpacing = '14px';
+      ctx.font = '700 72px Manrope, sans-serif';
+      ctx.fillText('VERSACE', S / 2 + 7, S / 2);
+      ctx.letterSpacing = '6px';
+      ctx.font = '500 30px Manrope, sans-serif';
+      ctx.fillText('SWISS MADE', S / 2 + 3, S / 2 + 74);
+
+      return c;
+    }
+
+    /* Maillon central Greca */
+    function buildGrecaLinkCanvas() {
+      const S = 512;
+      const c = document.createElement('canvas');
+      c.width = S;
+      c.height = S;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, 0, S);
+      g.addColorStop(0, '#f0d48c');
+      g.addColorStop(0.5, '#d3a955');
+      g.addColorStop(1, '#b2853c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, S, S);
+
+      const cells = 8, s = S / cells;
+      for (let i = 0; i < cells; i++) {
+        drawGrecaTile(ctx, i * s, S * 0.24, s * 0.92, 'rgba(96,66,20,0.72)', s * 0.11);
+        drawGrecaTile(ctx, i * s, S * 0.60, s * 0.92, 'rgba(96,66,20,0.72)', s * 0.11);
+      }
+
+      return c;
+    }
+
+    /* ================================================================
+       MATÉRIAUX
+       ================================================================ */
+    const brushedCanvas = buildBrushedCanvas();
+    const texBrushed = canvasTex(brushedCanvas, false, [2, 2]);
+
+    const mBrushed = new THREE.MeshPhysicalMaterial({
+      color: 0xd4af6e, metalness: 1.0, roughness: 1.0,
+      roughnessMap: texBrushed, envMapIntensity: 1.0
+    });
+
+    const mPolished = new THREE.MeshPhysicalMaterial({
+      color: 0xd4af6e, metalness: 1.0, roughness: 0.14,
+      clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 1.25
+    });
+
+    const mGold = new THREE.MeshPhysicalMaterial({
+      color: 0xd4af6e, metalness: 1.0, roughness: 0.18, envMapIntensity: 1.15
+    });
+
+    const mDarkMetal = new THREE.MeshStandardMaterial({
+      color: 0x22262e, metalness: 0.9, roughness: 0.38
+    });
+
+    const mSteel2 = new THREE.MeshPhysicalMaterial({
+      color: 0xbfc5cd, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.0
+    });
+
+    const mBrass = new THREE.MeshPhysicalMaterial({
+      color: 0xc9a55e, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.0
+    });
+
+    const mRuby = new THREE.MeshPhysicalMaterial({
+      color: 0xa3122c, metalness: 0.1, roughness: 0.12,
+      clearcoat: 1, envMapIntensity: 1.2
+    });
+
+    const mRehaut = new THREE.MeshStandardMaterial({
+      color: 0x0a0c11, metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide
+    });
+
+    const mLume = new THREE.MeshStandardMaterial({
+      color: 0xe4f6e2, emissive: 0x9fe8a4, emissiveIntensity: 0.55, roughness: 0.5
+    });
+
+    const mPlate = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildPerlageCanvas(), true, [1, 1]),
+      color: 0xffffff, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.55
+    });
+
+    const mStripes = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildStripesCanvas(), true, [1, 1]),
+      color: 0xffffff, metalness: 1.0, roughness: 0.34, envMapIntensity: 0.8
+    });
+
+    const mRotor = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildStripesCanvas(), true, [1, 1]),
+      color: 0xffffff, metalness: 1.0, roughness: 0.24, envMapIntensity: 0.9
+    });
+
+    const mGlass = new THREE.MeshPhysicalMaterial({
+      color: 0xf2f7ff, metalness: 0, roughness: 0.02,
+      transmission: 1.0, thickness: 0.09, ior: 1.77,
+      clearcoat: 1.0, clearcoatRoughness: 0.03,
+      envMapIntensity: 1.3, specularIntensity: 1.1
+    });
+
+    const mGoldPol = new THREE.MeshPhysicalMaterial({
+      color: 0xe8c176, metalness: 1.0, roughness: 0.11, envMapIntensity: 1.5
+    });
+
+    const mBezelBlack = new THREE.MeshPhysicalMaterial({
+      color: 0x0d0e11, metalness: 0.42, roughness: 0.5,
+      bumpMap: canvasTex(buildGrecaBumpCanvas(14), false, [30, 2]),
+      bumpScale: 0.012, envMapIntensity: 0.55
+    });
+
+    const mSilverMark = new THREE.MeshStandardMaterial({
+      color: 0xd9dade, metalness: 1.0, roughness: 0.32
+    });
+
+    const mBlueCab = new THREE.MeshPhysicalMaterial({
+      color: 0x15418c, metalness: 0.1, roughness: 0.05,
+      clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.7
+    });
+
+    const mBattery = new THREE.MeshStandardMaterial({
+      color: 0xc9ccd2, metalness: 1, roughness: 0.28
+    });
+
+    const mCoil = new THREE.MeshStandardMaterial({
+      color: 0xa8642f, metalness: 0.9, roughness: 0.42
+    });
+
+    const mClaspFace = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildClaspCanvas(), true),
+      metalness: 0.9, roughness: 0.3, envMapIntensity: 1.0
+    });
+
+    const linkCenterMat = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildGrecaLinkCanvas(), true),
+      metalness: 1.0, roughness: 0.34, envMapIntensity: 1.0
+    });
+
+    /* ================================================================
+       AIDES GÉOMÉTRIE
+       ================================================================ */
+    function add(parent, geo, matr, x = 0, y = 0, z = 0) {
+      const m = new THREE.Mesh(geo, matr);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    function roundedBoxGeo(w, h, d, r) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-w / 2 + r, -h / 2);
+      shape.lineTo(w / 2 - r, -h / 2);
+      shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+      shape.lineTo(w / 2, h / 2 - r);
+      shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+      shape.lineTo(-w / 2 + r, h / 2);
+      shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+      shape.lineTo(-w / 2, -h / 2 + r);
+      shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.01, d - r * 0.7),
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: r * 0.35,
+        bevelThickness: r * 0.35,
+        curveSegments: 6
+      });
+      geo.center();
+      return geo;
+    }
+
+    function dauphineGeo(len, wid, depth) {
+      const s = new THREE.Shape();
+      s.moveTo(0, -0.09);
+      s.lineTo(wid / 2, 0);
+      s.lineTo(wid * 0.26, len * 0.84);
+      s.lineTo(0, len);
+      s.lineTo(-wid * 0.26, len * 0.84);
+      s.lineTo(-wid / 2, 0);
+      s.closePath();
+      return new THREE.ExtrudeGeometry(s, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: depth * 0.5,
+        bevelSize: wid * 0.14,
+        bevelSegments: 2
+      });
+    }
+
+    function makeGear(r, teeth, depth, matr) {
+      const g = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, depth, 36), matr);
+      disc.rotation.x = Math.PI / 2;
+      disc.castShadow = true;
+      g.add(disc);
+
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 0.26, r * 0.26, depth * 1.4, 16),
+        mDarkMetal
+      );
+      hub.rotation.x = Math.PI / 2;
+      g.add(hub);
+
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        const hole = new THREE.Mesh(
+          new THREE.CylinderGeometry(r * 0.2, r * 0.2, depth * 1.6, 12),
+          mDarkMetal
+        );
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 0);
+        g.add(hole);
+      }
+
+      const tangW = Math.min(r * 0.34, (2 * Math.PI * r * 1.1 / teeth) * 0.42);
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        const tooth = new THREE.Mesh(
+          new THREE.BoxGeometry(r * 0.18, tangW, depth),
+          matr
+        );
+        tooth.position.set(Math.cos(a) * (r + r * 0.07), Math.sin(a) * (r + r * 0.07), 0);
+        tooth.rotation.z = a;
+        tooth.castShadow = true;
+        g.add(tooth);
+      }
+      return g;
+    }
+
+    function makeScrew(r = 0.02) {
+      const g = new THREE.Group();
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.014, 16), mSteel2);
+      head.rotation.x = Math.PI / 2;
+      g.add(head);
+
+      const slot = new THREE.Mesh(
+        new THREE.BoxGeometry(r * 1.7, r * 0.5, 0.006),
+        mDarkMetal
+      );
+      slot.position.z = 0.008;
+      slot.rotation.z = Math.random() * Math.PI;
+      g.add(slot);
+      return g;
+    }
+
+    /* ================================================================
+       ASSEMBLAGE DE LA MONTRE
+       ================================================================ */
+    const watch = new THREE.Group();
+    scene.add(watch);
+
+    const gStrap = new THREE.Group();
+    const gCase = new THREE.Group();
+    const gMovement = new THREE.Group();
+    const gBack = new THREE.Group();
+    const gDial = new THREE.Group();
+    const gHands = new THREE.Group();
+    const gGlass = new THREE.Group();
+    watch.add(gStrap, gCase, gMovement, gBack, gDial, gHands, gGlass);
+
+    const v2 = arr => arr.map(p => new THREE.Vector2(p[0], p[1]));
+    const MM = 1.1626 / 20.5;
+    const mm = v => v * MM;
+
+    /* Boîtier */
+    const body = add(gCase, new THREE.LatheGeometry(v2([
+      [mm(16.0), mm(-3.6)], [mm(19.3), mm(-3.6)], [mm(20.5), mm(-2.4)],
+      [mm(20.5), mm(4.9)], [mm(19.7), mm(6.1)], [mm(17.7), mm(6.1)]
+    ]), 128), mBrushed);
+    body.rotation.x = Math.PI / 2;
+
+    /* Lunette Greca noire */
+    const bezel = add(gCase, new THREE.LatheGeometry(v2([
+      [mm(17.5), mm(6.05)], [mm(20.1), mm(6.2)], [mm(20.35), mm(7.0)],
+      [mm(19.9), mm(7.9)], [mm(18.2), mm(8.1)], [mm(17.6), mm(8.1)]
+    ]), 160), mBezelBlack);
+    bezel.rotation.x = Math.PI / 2;
+
+    const rehaut = add(gCase, new THREE.CylinderGeometry(mm(16.6), mm(17.8), mm(1.9), 96, 1, true), mRehaut, 0, 0, mm(5.35));
+    rehaut.rotation.x = Math.PI / 2;
+
+    const bezZ = mm(8.16), bezR = mm(19.0);
+
+    function bezelMark(txt, minutes, w, h) {
+      const a = (minutes / 60) * Math.PI * 2;
+      const cnv = document.createElement('canvas');
+      cnv.width = 128;
+      cnv.height = 96;
+      const c2 = cnv.getContext('2d');
+      c2.fillStyle = '#dcdee3';
+      c2.font = '700 64px Manrope, sans-serif';
+      c2.textAlign = 'center';
+      c2.textBaseline = 'middle';
+      c2.fillText(txt, 64, 50);
+
+      const matMark = new THREE.MeshStandardMaterial({
+        map: canvasTex(cnv, true),
+        transparent: true,
+        metalness: 0.72,
+        roughness: 0.4,
+        envMapIntensity: 1.35
+      });
+
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matMark);
+      p.position.set(Math.sin(a) * bezR, Math.cos(a) * bezR, bezZ);
+      p.rotation.z = -a;
+      gCase.add(p);
+    }
+
+    bezelMark('60', 0, 0.30, 0.22);
+    bezelMark('50', 50, 0.30, 0.22);
+    bezelMark('40', 40, 0.30, 0.22);
+    bezelMark('30', 30, 0.30, 0.22);
+    bezelMark('20', 20, 0.30, 0.22);
+
+    const ARC_LETTERS = ['V', 'E', 'R', 'S', 'A', 'C', 'E'];
+    ARC_LETTERS.forEach((L, i) => bezelMark(L, 10 + i * (10 / 6), 0.14, 0.19));
+
+    for (let mstep = 2.5; mstep < 60; mstep += 2.5) {
+      if (mstep % 10 === 0 || (mstep > 9 && mstep < 21)) continue;
+      const a = (mstep / 60) * Math.PI * 2;
+      const long = mstep % 5 === 0;
+      const tk = add(gCase, new THREE.BoxGeometry(0.012, long ? 0.105 : 0.06, 0.012), mSilverMark,
+        Math.sin(a) * bezR, Math.cos(a) * bezR, bezZ - 0.004);
+      tk.rotation.z = -a;
+    }
+
+    /* Couronne */
+    const crown = new THREE.Group();
+    crown.position.set(mm(22.9), 0, mm(2.2));
+    gCase.add(crown);
+
+    const stem = add(crown, new THREE.CylinderGeometry(mm(1.1), mm(1.1), mm(1.8), 20), mPolished, -mm(2.3), 0, 0);
+    stem.rotation.z = Math.PI / 2;
+
+    const crownBody = add(crown, new THREE.CylinderGeometry(mm(2.9), mm(2.9), mm(3.0), 32), mBrushed, 0, 0, 0);
+    crownBody.rotation.z = Math.PI / 2;
+
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      const knurl = add(crown, new THREE.BoxGeometry(mm(3.0), mm(0.55), mm(0.95)), mPolished, 0, Math.cos(a) * mm(2.9), Math.sin(a) * mm(2.9));
+      knurl.rotation.x = a;
+    }
+
+    const crownCap = add(crown, new THREE.CylinderGeometry(mm(2.5), mm(2.9), mm(0.8), 32), mPolished, mm(1.9), 0, 0);
+    crownCap.rotation.z = Math.PI / 2;
+
+    const cabochon = add(crown, new THREE.SphereGeometry(mm(2.0), 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), mBlueCab, mm(2.25), 0, 0);
+    cabochon.rotation.z = -Math.PI / 2;
+
+    /* Cadran */
+    const dialMat = new THREE.MeshPhysicalMaterial({
+      map: canvasTex(buildVersaceDialCanvas(), true),
+      emissiveMap: canvasTex(buildVersaceDialCanvas(), true),
+      emissive: new THREE.Color('#8fb4ff'),
+      emissiveIntensity: 0.10,
+      roughness: 0.5, metalness: 0.12,
+      clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 0.28
+    });
+
+    const dial = add(gDial, new THREE.CircleGeometry(mm(16.5), 96), dialMat, 0, 0, mm(4.35));
+    dial.castShadow = false;
+
+    const medusaCnv = document.createElement('canvas');
+    medusaCnv.width = medusaCnv.height = 512;
+    const medusaCtx = medusaCnv.getContext('2d');
+    medusaCtx.fillStyle = '#101114';
+    medusaCtx.beginPath();
+    medusaCtx.arc(256, 256, 254, 0, Math.PI * 2);
+    medusaCtx.fill();
+    drawMedusa(medusaCtx, 256, 256, 236);
+
+    const medusaMat = new THREE.MeshStandardMaterial({
+      map: canvasTex(medusaCnv, true),
+      roughness: 0.4, metalness: 0.6, envMapIntensity: 1.0
+    });
+
+    const medusa = add(gDial, new THREE.CircleGeometry(mm(5.6), 48), medusaMat, 0, mm(10.4), mm(4.44));
+    medusa.castShadow = false;
+
+    const idxShape = new THREE.Shape();
+    idxShape.moveTo(-0.082, -0.21);
+    idxShape.lineTo(0.082, -0.21);
+    idxShape.lineTo(0.062, 0.21);
+    idxShape.lineTo(-0.062, 0.21);
+    idxShape.closePath();
+
+    const idxG = new THREE.ExtrudeGeometry(idxShape, {
+      depth: 0.012, bevelEnabled: true,
+      bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2
+    });
+
+    const lumeInset = new THREE.BoxGeometry(0.082, 0.33, 0.018);
+
+    for (let i = 1; i < 12; i++) {
+      if (i === 3) continue;
+      const a = i * Math.PI / 6;
+      const idx = add(gDial, idxG, mGoldPol, Math.sin(a) * mm(12.4), Math.cos(a) * mm(12.4), mm(4.40));
+      idx.rotation.z = -a;
+      const lum = add(gDial, lumeInset, mLume, Math.sin(a) * mm(12.4), Math.cos(a) * mm(12.4), mm(4.40) + 0.027);
+      lum.rotation.z = -a;
+    }
+
+    const dateNum = String(new Date().getDate()).padStart(2, '0');
+    const dateG = new THREE.Group();
+    dateG.position.set(mm(11.8), 0, mm(4.36));
+    gDial.add(dateG);
+
+    const datePlate = add(dateG, new THREE.PlaneGeometry(mm(3.1), mm(2.4)),
+      new THREE.MeshStandardMaterial({
+        map: canvasTex(buildDateCanvas(dateNum), true),
+        roughness: 0.5, metalness: 0
+      }), 0, 0, 0.004);
+    datePlate.castShadow = false;
+
+    add(dateG, new THREE.BoxGeometry(mm(3.35), 0.008, 0.01), mGoldPol, 0, mm(1.28), 0.008);
+    add(dateG, new THREE.BoxGeometry(mm(3.35), 0.008, 0.01), mGoldPol, 0, -mm(1.28), 0.008);
+    add(dateG, new THREE.BoxGeometry(0.008, mm(2.62), 0.01), mGoldPol, mm(1.63), 0, 0.008);
+    add(dateG, new THREE.BoxGeometry(0.008, mm(2.62), 0.01), mGoldPol, -mm(1.63), 0, 0.008);
+
+    /* Aiguilles */
+    const hourHand = new THREE.Group();
+    hourHand.position.z = mm(5.4);
+    gHands.add(hourHand);
+    add(hourHand, dauphineGeo(0.50, 0.085, 0.009), mGoldPol);
+    add(hourHand, new THREE.BoxGeometry(0.026, 0.16, 0.007), mLume, 0, 0.28, 0.019);
+
+    const minuteHand = new THREE.Group();
+    minuteHand.position.z = mm(6.1);
+    gHands.add(minuteHand);
+    add(minuteHand, dauphineGeo(0.76, 0.065, 0.008), mGoldPol);
+    add(minuteHand, new THREE.BoxGeometry(0.02, 0.21, 0.007), mLume, 0, 0.46, 0.0175);
+
+    const gmtHand = new THREE.Group();
+    gmtHand.position.z = mm(6.7);
+    gHands.add(gmtHand);
+
+    const gmtShape = new THREE.Shape();
+    gmtShape.moveTo(-0.016, -0.14);
+    gmtShape.lineTo(0.016, -0.14);
+    gmtShape.lineTo(0.008, 0.52);
+    gmtShape.lineTo(0, 0.60);
+    gmtShape.lineTo(-0.008, 0.52);
+    gmtShape.closePath();
+
+    add(gmtHand, new THREE.ExtrudeGeometry(gmtShape, { depth: 0.007, bevelEnabled: false }), mGoldPol);
+    add(gmtHand, new THREE.CircleGeometry(0.022, 16), mLume, 0, 0.50, 0.010);
+
+    const secondHand = new THREE.Group();
+    secondHand.position.z = mm(7.1);
+    gHands.add(secondHand);
+    add(secondHand, new THREE.BoxGeometry(0.012, 0.92, 0.006), mGoldPol, 0, 0.34, 0);
+    add(secondHand, new THREE.BoxGeometry(0.022, 0.15, 0.006), mGoldPol, 0, -0.08, 0);
+    add(secondHand, new THREE.TorusGeometry(0.032, 0.009, 8, 24), mGoldPol, 0, -0.13, 0);
+
+    const centerCap = add(gHands, new THREE.CylinderGeometry(0.042, 0.048, 0.018, 24), mGoldPol, 0, 0, mm(7.4));
+    centerCap.rotation.x = Math.PI / 2;
+
+    const H0 = -((10 + 8.5 / 60) / 12) * Math.PI * 2;
+    const M0 = -(8.5 / 60) * Math.PI * 2;
+    const S0 = -(31 / 60) * Math.PI * 2;
+    const GMT0 = -(14.5 / 24) * Math.PI * 2;
+
+    hourHand.rotation.z = H0;
+    minuteHand.rotation.z = M0;
+    gmtHand.rotation.z = GMT0;
+    secondHand.rotation.z = S0;
+
+    /* Mouvement quartz */
+    const ring = add(gMovement, new THREE.CylinderGeometry(0.885, 0.885, 0.05, 96), mDarkMetal, 0, 0, -0.09);
+    ring.rotation.x = Math.PI / 2;
+
+    const plate = add(gMovement, new THREE.CylinderGeometry(0.86, 0.86, 0.06, 96), mPlate, 0, 0, -0.075);
+    plate.rotation.x = Math.PI / 2;
+
+    function bridge(w, h, x, y, rz) {
+      const b = add(gMovement, roundedBoxGeo(w, h, 0.035, 0.05), mStripes, x, y, -0.045);
+      b.rotation.z = rz;
+    }
+
+    bridge(0.78, 0.34, 0.10, 0.22, -0.35);
+    bridge(0.56, 0.30, -0.34, -0.16, 0.5);
+
+    const battery = add(gMovement, new THREE.CylinderGeometry(0.15, 0.15, 0.05, 32), mBattery, 0.38, 0.14, -0.045);
+    battery.rotation.x = Math.PI / 2;
+
+    const coil = add(gMovement, new THREE.TorusGeometry(0.115, 0.038, 12, 36), mCoil, -0.34, 0.30, -0.045);
+
+    const gear1 = makeGear(0.14, 18, 0.026, mBrass);
+    gear1.position.set(0.06, -0.32, -0.026);
+    const gear2 = makeGear(0.10, 14, 0.022, mBrass);
+    gear2.position.set(-0.22, -0.44, -0.022);
+    const gear3 = makeGear(0.08, 12, 0.020, mSteel2);
+    gear3.position.set(0.30, -0.30, -0.020);
+    gMovement.add(gear1, gear2, gear3);
+
+    const jewelB = add(gMovement, new THREE.CylinderGeometry(0.021, 0.021, 0.02, 12), mRuby, 0.06, -0.32, -0.036);
+    jewelB.rotation.x = Math.PI / 2;
+
+    [[-0.5, 0.35], [0.62, -0.1], [-0.25, -0.15]].forEach(p => {
+      const s = makeScrew(0.02);
+      s.position.set(p[0], p[1], -0.028);
+      gMovement.add(s);
+    });
+
+    /* Fond */
+    const backRim = add(gBack, new THREE.LatheGeometry(v2([
+      [mm(16.2), mm(-2.75)], [mm(18.9), mm(-2.75)], [mm(19.6), mm(-2.95)],
+      [mm(19.6), mm(-3.5)], [mm(17.2), mm(-3.62)], [mm(16.2), mm(-3.62)]
+    ]), 128), mBrushed);
+    backRim.rotation.x = Math.PI / 2;
+
+    const casebackTex = canvasTex(buildCasebackCanvas(), true);
+    const casebackMat = new THREE.MeshPhysicalMaterial({
+      map: casebackTex, bumpMap: casebackTex, bumpScale: 0.018,
+      metalness: 0.85, roughness: 0.38, envMapIntensity: 0.85
+    });
+
+    const backPlate = add(gBack, new THREE.CircleGeometry(mm(18.7), 96), casebackMat, 0, 0, mm(-3.66));
+    backPlate.rotation.y = Math.PI;
+    backPlate.castShadow = false;
+
+    /* Verre */
+    const glass = add(gGlass, new THREE.SphereGeometry(9.64, 96, 24, 0, Math.PI * 2, 0, 0.104), mGlass, 0, 0, mm(8.9) - 9.64);
+    glass.rotation.x = Math.PI / 2;
+    glass.castShadow = false;
+    glass.receiveShadow = false;
+
+    const retain = add(gCase, new THREE.TorusGeometry(mm(17.4), 0.012, 10, 96), mPolished, 0, 0, mm(7.9));
+
+    /* ================================================================
+       BRACELET GRECA MÉTAL — configuration unique
+       ================================================================ */
+    const ARC = { R: 2.2, zc: -1.958, phi0: 0.5028 };
+    const arcPos = phi => ({
+      y: Math.sin(phi) * ARC.R,
+      z: ARC.zc + Math.cos(phi) * ARC.R
+    });
+
+    const metalGroup = new THREE.Group();
+    gStrap.add(metalGroup);
+
+    const linkCenterW = mm(12.1);
+    const linkSideW = mm(4.95);
+    const linkSideX = mm(8.55);
+
+    for (const side of [-1, 1]) {
+      const pE0 = arcPos(ARC.phi0 - 0.045);
+      const endLink = add(metalGroup, roundedBoxGeo(mm(22.4), 0.28, 0.24, 0.05), mPolished, 0, side * pE0.y, pE0.z);
+      endLink.rotation.x = -side * (ARC.phi0 - 0.045);
+
+      const phiClasp = ARC.phi0 + 0.055 + 8 * 0.1055 + 0.10;
+
+      for (let i = 0; i < 8; i++) {
+        const phi = ARC.phi0 + 0.055 + i * 0.1055;
+        const p = arcPos(phi);
+        const row = new THREE.Group();
+        row.position.set(0, side * p.y, p.z);
+        row.rotation.x = -side * phi;
+        row.scale.x = 1 - i * 0.026;
+        metalGroup.add(row);
+
+        const center = new THREE.Mesh(
+          new THREE.BoxGeometry(linkCenterW, 0.205, 0.16),
+          [mPolished, mPolished, mPolished, mPolished, linkCenterMat, mPolished]
+        );
+        center.castShadow = true;
+        center.receiveShadow = true;
+        center.position.z = 0.008;
+        row.add(center);
+
+        const sideL = new THREE.Mesh(roundedBoxGeo(linkSideW, 0.225, 0.15, 0.03), mPolished);
+        sideL.position.x = -linkSideX;
+        sideL.castShadow = true;
+        sideL.receiveShadow = true;
+        row.add(sideL);
+
+        const sideR = new THREE.Mesh(roundedBoxGeo(linkSideW, 0.225, 0.15, 0.03), mPolished);
+        sideR.position.x = linkSideX;
+        sideR.castShadow = true;
+        sideR.receiveShadow = true;
+        row.add(sideR);
+      }
+
+      const pc = arcPos(phiClasp);
+      const clasp = new THREE.Group();
+      clasp.position.set(0, side * pc.y, pc.z);
+      clasp.rotation.x = -side * phiClasp;
+      metalGroup.add(clasp);
+
+      const wingGeo = roundedBoxGeo(mm(9.6), 0.44, 0.14, 0.04);
+      add(clasp, wingGeo, mBrushed, -mm(6.7), 0, 0);
+      add(clasp, wingGeo, mBrushed, mm(6.7), 0, 0);
+
+      const plateFace = new THREE.Mesh(
+        new THREE.BoxGeometry(mm(4.6), 0.46, 0.165),
+        [mPolished, mPolished, mPolished, mPolished, mClaspFace, mPolished]
+      );
+      plateFace.castShadow = true;
+      plateFace.receiveShadow = true;
+      clasp.add(plateFace);
+
+      const btnGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16);
+      const btnL = add(clasp, btnGeo, mPolished, -mm(9.75), 0, 0);
+      btnL.rotation.z = Math.PI / 2;
+      const btnR = add(clasp, btnGeo, mPolished, mm(9.75), 0, 0);
+      btnR.rotation.z = Math.PI / 2;
+    }
+
+    /* ================================================================
+       VUES CAMÉRA
+       ================================================================ */
+    const VIEWS = {
+      face:    { pos: [0, 3.6, 12.2],  target: [0, 0, 0] },
+      profile: { pos: [11.8, 1.4, 3.2], target: [0, 0, 0] },
+      dial:    { pos: [0, 0.4, 5.4],   target: [0, 0, 0.35] },
+      back:    { pos: [0, 2.4, -11.6], target: [0, 0, -0.4] }
+    };
+
+    function setView(name) {
+      const v = VIEWS[name];
+      if (!v) return;
+      camera.position.set(...v.pos);
+      controls.target.set(...v.target);
+      controls.update();
+    }
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelector('.view-btn.active')?.classList.remove('active');
+        btn.classList.add('active');
+        setView(btn.dataset.view);
+      });
+    });
+
+    /* ================================================================
+       CAPTURE PNG · PLEIN ÉCRAN · RÉINITIALISATION
+       ================================================================ */
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.querySelector('#captureBtn').addEventListener('click', () => {
+      renderer.render(scene, camera);
+      const link = document.createElement('a');
+      link.download = 'versace-greca-time-gmt-ve7c00423.png';
+      link.href = renderer.domElement.toDataURL('image/png');
+      link.click();
+      showToast('Capture PNG enregistrée');
+    });
+
+    document.querySelector('#fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    document.querySelector('#resetBtn').addEventListener('click', () => {
+      setView('face');
+      showToast('Vue réinitialisée');
+    });
+
+    /* ================================================================
+       REDIMENSIONNEMENT · BOUCLE
+       ================================================================ */
+    function resize() {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    document.querySelector('#loader').classList.add('hide');
+
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
