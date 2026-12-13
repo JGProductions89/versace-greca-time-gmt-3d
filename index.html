@@ -1414,7 +1414,7 @@
 
     for (const side of [-1, 1]) {
       const pE0 = arcPos(ARC.phi0 - 0.045);
-      const endLink = generer(metalGroup, roundedBoxGeo(mm(22.4), 0.28, 0.24, 0.05), mPolished, 0, side * pE0.y, pE0.z);
+      const endLink = add(metalGroup, roundedBoxGeo(mm(22.4), 0.28, 0.24, 0.05), mPolished, 0, side * pE0.y, pE0.z);
       endLink.rotation.x = -side * (ARC.phi0 - 0.045);
 
       const phiClasp = ARC.phi0 + 0.055 + 8 * 0.1055 + 0.10;
