@@ -411,6 +411,7 @@
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
     scene.environment = envTex;
+    pmrem.dispose(); // Libère la mémoire du générateur PMREM
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
     camera.position.set(0, 3.6, 12.2);
@@ -1413,7 +1414,7 @@
 
     for (const side of [-1, 1]) {
       const pE0 = arcPos(ARC.phi0 - 0.045);
-      const endLink = add(metalGroup, roundedBoxGeo(mm(22.4), 0.28, 0.24, 0.05), mPolished, 0, side * pE0.y, pE0.z);
+      const endLink = generer(metalGroup, roundedBoxGeo(mm(22.4), 0.28, 0.24, 0.05), mPolished, 0, side * pE0.y, pE0.z);
       endLink.rotation.x = -side * (ARC.phi0 - 0.045);
 
       const phiClasp = ARC.phi0 + 0.055 + 8 * 0.1055 + 0.10;
@@ -1545,11 +1546,25 @@
     window.addEventListener('resize', resize);
     resize();
 
-    document.querySelector('#loader').classList.add('hide');
+    let loaderHidden = false;
+
+    // Animation de l'aiguille des secondes (temps réel) pour un rendu vivant.
+    // Les autres aiguilles restent figées sur l'heure de référence de la photo.
+    function updateSecondHand() {
+      const now = new Date();
+      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      secondHand.rotation.z = -(s / 60) * Math.PI * 2;
+    }
 
     renderer.setAnimationLoop(() => {
       controls.update();
+      updateSecondHand();
       renderer.render(scene, camera);
+
+      if (!loaderHidden) {
+        document.querySelector('#loader').classList.add('hide');
+        loaderHidden = true;
+      }
     });
   </script>
 </body>
